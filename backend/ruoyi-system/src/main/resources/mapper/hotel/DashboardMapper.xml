@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.hotel.mapper.DashboardMapper">
+
+    <resultMap type="HotelOrder" id="OrderSimpleResult">
+        <id     property="orderId"     column="order_id"     />
+        <result property="orderNo"     column="order_no"     />
+        <result property="hotelName"   column="hotel_name"   />
+        <result property="roomNo"      column="room_no"      />
+        <result property="typeName"    column="type_name"    />
+        <result property="orderStatus" column="order_status" />
+        <result property="guestName"   column="guest_name"   />
+        <result property="phone"       column="phone"        />
+        <result property="deposit"     column="deposit"      />
+        <result property="createTime"  column="create_time"  />
+    </resultMap>
+
+    <select id="selectOrderStatusDist" parameterType="HotelOrder" resultType="java.util.Map">
+        select o.order_status as name, count(1) as value
+        from hotel_order o
+        where o.del_flag = '0'
+        ${params.dataScope}
+        group by o.order_status
+    </select>
+
+    <select id="selectRoomStatusDist" parameterType="HotelOrder" resultType="java.util.Map">
+        select r.room_status as name, count(1) as value
+        from hotel_room r
+        where r.del_flag = '0'
+        ${params.dataScope}
+        group by r.room_status
+    </select>
+
+    <select id="selectHotelOrderDist" parameterType="HotelOrder" resultType="java.util.Map">
+        select h.hotel_name as name, count(o.order_id) as value
+        from hotel_order o
+        left join hotel h on h.dept_id = o.dept_id
+        where o.del_flag = '0'
+        ${params.dataScope}
+        group by h.hotel_id, h.hotel_name
+        order by value desc
+        limit 10
+    </select>
+
+    <select id="selectRecentOrders" parameterType="HotelOrder" resultMap="OrderSimpleResult">
+        select o.order_id, o.order_no, o.order_status, o.guest_name, o.phone, o.deposit, o.create_time,
+               h.hotel_name, r.room_no, t.type_name
+        from hotel_order o
+        left join hotel h on h.dept_id = o.dept_id
+        left join hotel_room r on r.room_id = o.room_id
+        left join hotel_room_type t on t.room_type_id = o.room_type_id
+        where o.del_flag = '0'
+        ${params.dataScope}
+        order by o.create_time desc
+        limit 10
+    </select>
+</mapper>

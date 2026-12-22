@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.hotel.mapper.HotelMapper">
+
+    <resultMap type="Hotel" id="HotelResult">
+        <id     property="hotelId"         column="hotel_id"        />
+        <result property="deptId"          column="dept_id"         />
+        <result property="parentDeptName"  column="parent_dept_name"/>
+        <result property="parentId"        column="parent_id"       />
+        <result property="hotelName"       column="hotel_name"      />
+        <result property="hotelCode"       column="hotel_code"      />
+        <result property="starLevel"       column="star_level"      />
+        <result property="city"            column="city"            />
+        <result property="address"         column="address"         />
+        <result property="phone"           column="phone"           />
+        <result property="businessHours"   column="business_hours"  />
+        <result property="status"          column="status"          />
+        <result property="score"           column="score"           />
+        <result property="reviewCount"     column="review_count"    />
+        <result property="minPrice"        column="min_price"       />
+        <result property="manager"         column="manager"         />
+        <result property="managerPhone"    column="manager_phone"   />
+        <result property="remark"          column="remark"          />
+        <result property="createBy"        column="create_by"       />
+        <result property="createTime"      column="create_time"     />
+        <result property="updateBy"        column="update_by"       />
+        <result property="updateTime"      column="update_time"     />
+    </resultMap>
+
+    <sql id="selectHotelVo">
+        select h.hotel_id, h.dept_id, h.hotel_name, h.hotel_code, h.star_level, h.city, h.address,
+               h.phone, h.business_hours, h.status, h.score, h.review_count, h.manager, h.manager_phone, h.remark,
+               h.create_by, h.create_time, h.update_by, h.update_time,
+               (select d.dept_name from sys_dept d where d.dept_id = (select p.parent_id from sys_dept p where p.dept_id = h.dept_id)) as parent_dept_name,
+               (select p.parent_id from sys_dept p where p.dept_id = h.dept_id) as parent_id,
+               (select min(rt.price) from hotel_room_type rt where rt.dept_id = h.dept_id and rt.del_flag = '0') as min_price
+        from hotel h
+    </sql>
+
+    <select id="selectHotelList" parameterType="Hotel" resultMap="HotelResult">
+        <include refid="selectHotelVo"/>
+        <where>
+            <if test="hotelName != null and hotelName != ''">
+                AND h.hotel_name like concat('%', #{hotelName}, '%')
+            </if>
+            <if test="hotelCode != null and hotelCode != ''">
+                AND h.hotel_code like concat('%', #{hotelCode}, '%')
+            </if>
+            <if test="starLevel != null and starLevel != ''">
+                AND h.star_level = #{starLevel}
+            </if>
+            <if test="city != null and city != ''">
+                AND h.city like concat('%', #{city}, '%')
+            </if>
+            <if test="status != null and status != ''">
+                AND h.status = #{status}
+            </if>
+            <if test="manager != null and manager != ''">
+                AND h.manager like concat('%', #{manager}, '%')
+            </if>
+            <!-- 数据范围过滤 -->
+            ${params.dataScope}
+        </where>
+        order by h.create_time desc
+    </select>
+
+    <select id="selectHotelById" parameterType="Long" resultMap="HotelResult">
+        <include refid="selectHotelVo"/>
+        where h.hotel_id = #{hotelId}
+    </select>
+
+    <select id="selectHotelByDeptId" parameterType="Long" resultMap="HotelResult">
+        <include refid="selectHotelVo"/>
+        where h.dept_id = #{deptId}
+    </select>
+
+    <insert id="insertHotel" parameterType="Hotel" useGeneratedKeys="true" keyProperty="hotelId">
+        insert into hotel
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="deptId != null">dept_id,</if>
+            <if test="hotelName != null and hotelName != ''">hotel_name,</if>
+            <if test="hotelCode != null and hotelCode != ''">hotel_code,</if>
+            <if test="starLevel != null and starLevel != ''">star_level,</if>
+            <if test="city != null and city != ''">city,</if>
+            <if test="address != null and address != ''">address,</if>
+            <if test="phone != null and phone != ''">phone,</if>
+            <if test="businessHours != null and businessHours != ''">business_hours,</if>
+            <if test="status != null">status,</if>
+            <if test="score != null">score,</if>
+            <if test="reviewCount != null">review_count,</if>
+            <if test="manager != null and manager != ''">manager,</if>
+            <if test="managerPhone != null and managerPhone != ''">manager_phone,</if>
+            <if test="remark != null">remark,</if>
+            <if test="createBy != null and createBy != ''">create_by,</if>
+            create_time
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="deptId != null">#{deptId},</if>
+            <if test="hotelName != null and hotelName != ''">#{hotelName},</if>
+            <if test="hotelCode != null and hotelCode != ''">#{hotelCode},</if>
+            <if test="starLevel != null and starLevel != ''">#{starLevel},</if>
+            <if test="city != null and city != ''">#{city},</if>
+            <if test="address != null and address != ''">#{address},</if>
+            <if test="phone != null and phone != ''">#{phone},</if>
+            <if test="businessHours != null and businessHours != ''">#{businessHours},</if>
+            <if test="status != null">#{status},</if>
+            <if test="score != null">#{score},</if>
+            <if test="reviewCount != null">#{reviewCount},</if>
+            <if test="manager != null and manager != ''">#{manager},</if>
+            <if test="managerPhone != null and managerPhone != ''">#{managerPhone},</if>
+            <if test="remark != null">#{remark},</if>
+            <if test="createBy != null and createBy != ''">#{createBy},</if>
+            sysdate()
+        </trim>
+    </insert>
+
+    <update id="updateHotel" parameterType="Hotel">
+        update hotel
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="deptId != null">dept_id = #{deptId},</if>
+            <if test="hotelName != null and hotelName != ''">hotel_name = #{hotelName},</if>
+            <if test="hotelCode != null and hotelCode != ''">hotel_code = #{hotelCode},</if>
+            <if test="starLevel != null and starLevel != ''">star_level = #{starLevel},</if>
+            <if test="city != null and city != ''">city = #{city},</if>
+            <if test="address != null and address != ''">address = #{address},</if>
+            <if test="phone != null and phone != ''">phone = #{phone},</if>
+            <if test="businessHours != null and businessHours != ''">business_hours = #{businessHours},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="score != null">score = #{score},</if>
+            <if test="reviewCount != null">review_count = #{reviewCount},</if>
+            <if test="manager != null and manager != ''">manager = #{manager},</if>
+            <if test="managerPhone != null and managerPhone != ''">manager_phone = #{managerPhone},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="updateBy != null and updateBy != ''">update_by = #{updateBy},</if>
+            update_time = sysdate()
+        </trim>
+        where hotel_id = #{hotelId}
+    </update>
+
+    <delete id="deleteHotelById" parameterType="Long">
+        update hotel set del_flag = '2' where hotel_id = #{hotelId}
+    </delete>
+
+    <delete id="deleteHotelByIds" parameterType="String">
+        update hotel set del_flag = '2' where hotel_id in
+        <foreach item="hotelId" collection="array" open="(" separator="," close=")">
+            #{hotelId}
+        </foreach>
+    </delete>
+</mapper>

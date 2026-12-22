@@ -1,0 +1,108 @@
+<view class="page">
+  <view class="mini-hero">
+    <view class="mh-eyebrow">ONLINE BOOKING</view>
+    <view class="mh-title">在线预约</view>
+    <view class="mh-sub">选择心仪房型，快速预订</view>
+  </view>
+
+  <view class="container has-footer">
+    <!-- 第 1 步 -->
+    <view class="step-card card">
+      <view class="step-head">
+        <view class="step-num">1</view>
+        <view class="step-title">选择房型<text>SELECT ROOM</text></view>
+      </view>
+      <view class="form-item">
+        <view class="label">选择酒店</view>
+        <picker range="{{hotels}}" range-key="hotelName" value="{{hotelIndex}}" bindchange="onHotel">
+          <view class="picker">
+            <text class="{{hotelName ? 'val' : 'ph'}}">{{hotelName || '请选择酒店'}}</text>
+            <text class="arrow">›</text>
+          </view>
+        </picker>
+      </view>
+      <view class="form-item">
+        <view class="label">房间类型</view>
+        <picker range="{{roomTypes}}" range-key="typeName" value="{{typeIndex}}" bindchange="onType">
+          <view class="picker">
+            <text class="{{typeName ? 'val' : 'ph'}}">{{typeName || '请选择房型'}}</text>
+            <text class="arrow">›</text>
+          </view>
+        </picker>
+      </view>
+    </view>
+
+    <!-- 第 2 步 -->
+    <view class="step-card card">
+      <view class="step-head">
+        <view class="step-num">2</view>
+        <view class="step-title">入住信息<text>GUEST INFO</text></view>
+      </view>
+      <view class="form-item">
+        <view class="label">入住人</view>
+        <input class="input" placeholder="请输入入住人姓名" value="{{guestName}}" bindinput="onName" placeholder-class="ph" />
+      </view>
+      <view class="form-item">
+        <view class="label">联系电话</view>
+        <input class="input" type="number" placeholder="请输入联系电话" value="{{phone}}" bindinput="onPhone" placeholder-class="ph" />
+      </view>
+      <view class="form-item">
+        <view class="label">身份证号</view>
+        <input class="input" placeholder="请输入身份证号" value="{{idCard}}" bindinput="onIdCard" placeholder-class="ph" />
+      </view>
+      <view class="form-row">
+        <view class="form-item half">
+          <view class="label">入住日期</view>
+          <picker mode="date" value="{{checkInDate}}" bindchange="onCheckIn">
+            <view class="picker">
+              <text class="{{checkInDate ? 'val' : 'ph'}}">{{checkInDate || '选择日期'}}</text>
+              <text class="arrow">›</text>
+            </view>
+          </picker>
+        </view>
+        <view class="form-item half">
+          <view class="label">退房日期</view>
+          <picker mode="date" value="{{checkOutDate}}" bindchange="onCheckOut">
+            <view class="picker">
+              <text class="{{checkOutDate ? 'val' : 'ph'}}">{{checkOutDate || '选择日期'}}</text>
+              <text class="arrow">›</text>
+            </view>
+          </picker>
+        </view>
+      </view>
+      <view class="form-row">
+        <view class="form-item half">
+          <view class="label">早餐份数</view>
+          <view class="stepper">
+            <view class="step-btn" bindtap="minusBreakfast">−</view>
+            <view class="step-num">{{breakfastCount}}</view>
+            <view class="step-btn" bindtap="plusBreakfast">＋</view>
+          </view>
+        </view>
+        <view class="form-item half">
+          <view class="label">押金（元）</view>
+          <input class="input" type="digit" placeholder="请输入押金" value="{{deposit}}" bindinput="onDeposit" placeholder-class="ph" />
+        </view>
+      </view>
+      <view class="form-item">
+        <view class="label">备注</view>
+        <input class="input" placeholder="选填" value="{{remark}}" bindinput="onRemark" placeholder-class="ph" />
+      </view>
+    </view>
+
+    <!-- 摘要 -->
+    <view class="summary card">
+      <view class="sum-title">订单摘要</view>
+      <view class="sum-row"><text>酒店</text><text class="sv">{{hotelName || '—'}}</text></view>
+      <view class="sum-row"><text>房型</text><text class="sv">{{typeName || '—'}}</text></view>
+      <view class="sum-row"><text>入住</text><text class="sv">{{checkInDate || '—'}}</text></view>
+      <view class="sum-row"><text>退房</text><text class="sv">{{checkOutDate || '—'}}</text></view>
+      <view class="sum-divider"></view>
+      <view class="sum-row"><text>押金</text><text class="sv gold">¥ {{deposit || 0}}</text></view>
+    </view>
+  </view>
+
+  <view class="footer-bar">
+    <button class="btn-primary" loading="{{submitting}}" bindtap="submit">提交预约</button>
+  </view>
+</view>

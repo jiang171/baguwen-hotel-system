@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.hotel.mapper.HotelRoomTypeMapper">
+
+    <resultMap type="HotelRoomType" id="HotelRoomTypeResult">
+        <id     property="roomTypeId"  column="room_type_id"  />
+        <result property="deptId"      column="dept_id"       />
+        <result property="hotelName"   column="hotel_name"    />
+        <result property="typeName"    column="type_name"     />
+        <result property="typeCode"    column="type_code"     />
+        <result property="shortName"   column="short_name"    />
+        <result property="image"       column="image"         />
+        <result property="capacity"    column="capacity"      />
+        <result property="area"        column="area"          />
+        <result property="floors"      column="floors"        />
+        <result property="price"         column="price"         />
+        <result property="breakfastType" column="breakfast_type"/>
+        <result property="cancelPolicy"  column="cancel_policy" />
+        <result property="tags"          column="tags"          />
+        <result property="remark"      column="remark"        />
+        <result property="createBy"    column="create_by"     />
+        <result property="createTime"  column="create_time"   />
+        <result property="updateBy"    column="update_by"     />
+        <result property="updateTime"  column="update_time"   />
+    </resultMap>
+
+    <sql id="selectRoomTypeVo">
+        select rt.room_type_id, rt.dept_id, rt.type_name, rt.type_code, rt.short_name, rt.image,
+               rt.capacity, rt.area, rt.floors, rt.price, rt.breakfast_type, rt.cancel_policy, rt.tags,
+               rt.remark, rt.create_by, rt.create_time, rt.update_by, rt.update_time,
+               h.hotel_name
+        from hotel_room_type rt
+        left join hotel h on h.dept_id = rt.dept_id and h.del_flag = '0'
+    </sql>
+
+    <select id="selectRoomTypeList" parameterType="HotelRoomType" resultMap="HotelRoomTypeResult">
+        <include refid="selectRoomTypeVo"/>
+        <where>
+            <if test="deptId != null">
+                AND rt.dept_id = #{deptId}
+            </if>
+            <if test="typeName != null and typeName != ''">
+                AND rt.type_name like concat('%', #{typeName}, '%')
+            </if>
+            <if test="typeCode != null and typeCode != ''">
+                AND rt.type_code like concat('%', #{typeCode}, '%')
+            </if>
+            <if test="capacity != null">
+                AND rt.capacity = #{capacity}
+            </if>
+            <!-- 数据范围过滤 -->
+            ${params.dataScope}
+        </where>
+        order by rt.create_time desc
+    </select>
+
+    <select id="selectRoomTypeListByDeptId" parameterType="Long" resultMap="HotelRoomTypeResult">
+        <include refid="selectRoomTypeVo"/>
+        where rt.dept_id = #{deptId} and rt.del_flag = '0'
+    </select>
+
+    <select id="selectRoomTypeById" parameterType="Long" resultMap="HotelRoomTypeResult">
+        <include refid="selectRoomTypeVo"/>
+        where rt.room_type_id = #{roomTypeId}
+    </select>
+
+    <insert id="insertRoomType" parameterType="HotelRoomType" useGeneratedKeys="true" keyProperty="roomTypeId">
+        insert into hotel_room_type
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="deptId != null">dept_id,</if>
+            <if test="typeName != null and typeName != ''">type_name,</if>
+            <if test="typeCode != null and typeCode != ''">type_code,</if>
+            <if test="shortName != null and shortName != ''">short_name,</if>
+            <if test="image != null">image,</if>
+            <if test="capacity != null">capacity,</if>
+            <if test="area != null and area != ''">area,</if>
+            <if test="floors != null and floors != ''">floors,</if>
+            <if test="price != null">price,</if>
+            <if test="breakfastType != null and breakfastType != ''">breakfast_type,</if>
+            <if test="cancelPolicy != null">cancel_policy,</if>
+            <if test="tags != null">tags,</if>
+            <if test="remark != null">remark,</if>
+            <if test="createBy != null and createBy != ''">create_by,</if>
+            create_time
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="deptId != null">#{deptId},</if>
+            <if test="typeName != null and typeName != ''">#{typeName},</if>
+            <if test="typeCode != null and typeCode != ''">#{typeCode},</if>
+            <if test="shortName != null and shortName != ''">#{shortName},</if>
+            <if test="image != null">#{image},</if>
+            <if test="capacity != null">#{capacity},</if>
+            <if test="area != null and area != ''">#{area},</if>
+            <if test="floors != null and floors != ''">#{floors},</if>
+            <if test="price != null">#{price},</if>
+            <if test="breakfastType != null and breakfastType != ''">#{breakfastType},</if>
+            <if test="cancelPolicy != null">#{cancelPolicy},</if>
+            <if test="tags != null">#{tags},</if>
+            <if test="remark != null">#{remark},</if>
+            <if test="createBy != null and createBy != ''">#{createBy},</if>
+            sysdate()
+        </trim>
+    </insert>
+
+    <update id="updateRoomType" parameterType="HotelRoomType">
+        update hotel_room_type
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="deptId != null">dept_id = #{deptId},</if>
+            <if test="typeName != null and typeName != ''">type_name = #{typeName},</if>
+            <if test="typeCode != null and typeCode != ''">type_code = #{typeCode},</if>
+            <if test="shortName != null and shortName != ''">short_name = #{shortName},</if>
+            <if test="image != null">image = #{image},</if>
+            <if test="capacity != null">capacity = #{capacity},</if>
+            <if test="area != null and area != ''">area = #{area},</if>
+            <if test="floors != null and floors != ''">floors = #{floors},</if>
+            <if test="price != null">price = #{price},</if>
+            <if test="breakfastType != null and breakfastType != ''">breakfast_type = #{breakfastType},</if>
+            <if test="cancelPolicy != null">cancel_policy = #{cancelPolicy},</if>
+            <if test="tags != null">tags = #{tags},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="updateBy != null and updateBy != ''">update_by = #{updateBy},</if>
+            update_time = sysdate()
+        </trim>
+        where room_type_id = #{roomTypeId}
+    </update>
+
+    <delete id="deleteRoomTypeById" parameterType="Long">
+        update hotel_room_type set del_flag = '2' where room_type_id = #{roomTypeId}
+    </delete>
+
+    <delete id="deleteRoomTypeByIds" parameterType="String">
+        update hotel_room_type set del_flag = '2' where room_type_id in
+        <foreach item="roomTypeId" collection="array" open="(" separator="," close=")">
+            #{roomTypeId}
+        </foreach>
+    </delete>
+</mapper>

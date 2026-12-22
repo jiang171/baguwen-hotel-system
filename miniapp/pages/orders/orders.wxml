@@ -1,0 +1,40 @@
+<view class="page">
+  <view class="mini-hero">
+    <view class="mh-eyebrow">MY ORDERS</view>
+    <view class="mh-title">我的订单</view>
+    <view class="mh-sub">输入预约手机号，随时查询订单</view>
+  </view>
+
+  <view class="container">
+    <view class="query-bar">
+      <input class="q-input" placeholder="请输入预约手机号" value="{{phone}}" bindinput="onPhone" confirm-type="search" bindconfirm="load" placeholder-class="q-ph" />
+      <view class="q-btn" bindtap="load">查询</view>
+    </view>
+
+    <view class="order-card" wx:for="{{orders}}" wx:key="orderId">
+      <view class="order-top">
+        <view class="order-no">{{item.orderNo}}</view>
+        <view class="order-status {{statusClass(item.orderStatus)}}">{{statusText(item.orderStatus)}}</view>
+      </view>
+      <view class="order-body">
+        <view class="o-hotel">🏨 {{item.hotelName}}</view>
+        <view class="o-room">🚪 房间 {{item.roomNo || '待分配'}} · {{item.typeName}}</view>
+        <view class="o-time"><text class="k">入住</text>{{item.checkInTime}}<text class="k k2">退房</text>{{item.checkOutTime}}</view>
+        <view class="o-foot">
+          <view class="o-deposit">押金 <text class="o-deposit-num">¥{{item.deposit}}</text></view>
+        </view>
+        <view class="o-actions">
+          <view wx:if="{{item.orderStatus === '0'}}" class="o-hint">⏳ 等待前台确认</view>
+          <view wx:if="{{item.orderStatus === '1'}}" class="o-checkin" bindtap="checkin" data-no="{{item.orderNo}}">到店办理入住</view>
+          <view wx:if="{{item.orderStatus === '0' || item.orderStatus === '1'}}" class="o-cancel" bindtap="cancel" data-no="{{item.orderNo}}">取消预约</view>
+        </view>
+      </view>
+    </view>
+
+    <view class="empty" wx:if="{{!orders.length}}">
+      <view class="icon">🧾</view>
+      <view class="t">暂无订单</view>
+      <view class="s">输入手机号即可查询全部订单</view>
+    </view>
+  </view>
+</view>

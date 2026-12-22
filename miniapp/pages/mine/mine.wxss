@@ -1,0 +1,52 @@
+.profile-hero {
+  position: relative;
+  background: linear-gradient(150deg, #162f55, #1d3a5f 50%, #2a5a8f);
+  padding: 70rpx 36rpx 90rpx;
+  color: #fff;
+  border-radius: 0 0 40rpx 40rpx;
+  overflow: hidden;
+}
+.profile-deco { position: absolute; width: 300rpx; height: 300rpx; border-radius: 50%; background: rgba(255,255,255,.05); right: -80rpx; top: -80rpx; }
+.profile-row { position: relative; display: flex; align-items: center; gap: 24rpx; }
+.avatar {
+  width: 120rpx; height: 120rpx; border-radius: 50%;
+  background: rgba(255,255,255,.15);
+  border: 4rpx solid rgba(200,164,93,.7);
+  color: #e3c98b; font-size: 52rpx; font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+}
+.profile-info { flex: 1; }
+.p-name { font-size: 38rpx; font-weight: 700; }
+.p-phone { font-size: 25rpx; opacity: .8; margin-top: 6rpx; }
+.p-btn {
+  background: linear-gradient(135deg, #c8a45d, #b98f4a);
+  color: #fff; border-radius: 40rpx; padding: 14rpx 30rpx; font-size: 25rpx; font-weight: 600;
+}
+.p-btn.logout { background: rgba(255,255,255,.18); border: 1rpx solid rgba(255,255,255,.4); }
+
+.menu { padding: 0 26rpx; }
+.menu-item { display: flex; align-items: center; padding: 30rpx 0; border-bottom: 1rpx solid #f2f3f5; }
+.menu-item:last-child { border-bottom: none; }
+.mi-icon {
+  width: 64rpx; height: 64rpx; border-radius: 16rpx;
+  background: #f4f5f7; font-size: 32rpx;
+  display: flex; align-items: center; justify-content: center;
+  margin-right: 22rpx;
+}
+.mi-text { flex: 1; font-size: 30rpx; }
+.mi-arrow { color: #c4cad4; font-size: 32rpx; }
+.mi-extra { color: #8a94a6; font-size: 24rpx; margin-right: 8rpx; }
+
+.about-card { display: flex; align-items: center; justify-content: space-between; background: linear-gradient(135deg, #12294a, #1d3a5f); }
+.about-brand { display: flex; align-items: center; gap: 20rpx; }
+.brand-mark {
+  width: 72rpx; height: 72rpx; border-radius: 18rpx;
+  background: rgba(255,255,255,.12);
+  border: 1rpx solid rgba(200,164,93,.5);
+  color: #e3c98b; font-size: 40rpx; font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+}
+.about-name { color: #fff; font-size: 30rpx; font-weight: 700; }
+.about-sub { color: #c6d0e0; font-size: 22rpx; margin-top: 6rpx; }
+
+.version { text-align: center; color: #b7bfcc; font-size: 22rpx; padding: 30rpx 0; }

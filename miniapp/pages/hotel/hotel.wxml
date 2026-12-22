@@ -1,0 +1,63 @@
+<view class="page" wx:if="{{hotel}}">
+  <!-- 头部大图 -->
+  <view class="hero" style="background-image:url('{{heroImg}}')">
+    <view class="hero-mask"></view>
+    <view class="hero-content">
+      <view class="hero-back" bindtap="goBack">‹</view>
+      <view class="hero-name">{{hotel.hotelName}}</view>
+      <view class="hero-tags">
+        <text class="tag tag-gold">{{hotel.starLevel || '经济型'}}</text>
+        <text class="tag {{hotel.status === '0' ? 'tag-success' : 'tag-warning'}}">{{hotel.status === '0' ? '营业中' : '装修中'}}</text>
+        <text class="tag tag-navy">📍 {{hotel.city}}</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="container">
+    <!-- 酒店信息 -->
+    <view class="card info-card">
+      <view class="info-row"><text class="k">地址</text><text class="v">{{hotel.address}}</text></view>
+      <view class="info-row"><text class="k">电话</text><text class="v">{{hotel.phone}}</text></view>
+      <view class="info-row"><text class="k">营业时间</text><text class="v">{{hotel.businessHours}}</text></view>
+      <view class="info-row"><text class="k">负责人</text><text class="v">{{hotel.manager}} {{hotel.managerPhone}}</text></view>
+      <view class="info-row" wx:if="{{hotel.remark}}"><text class="k">备注</text><text class="v">{{hotel.remark}}</text></view>
+    </view>
+
+    <!-- 设施 -->
+    <view class="facility-row">
+      <view class="facility" wx:for="{{facilities}}" wx:key="*this">
+        <view class="f-icon">{{item.icon}}</view>
+        <view class="f-name">{{item.name}}</view>
+      </view>
+    </view>
+
+    <!-- 房型 -->
+    <view class="section-title"><view class="bar"></view>房型与客房<text class="count">ROOMS</text></view>
+
+    <view class="room-card" wx:for="{{roomTypes}}" wx:key="roomTypeId">
+      <view class="room-img" style="background-image:url('{{item.img}}')">
+        <view class="room-code">{{item.typeCode}}</view>
+        <view class="room-short">{{item.shortName}}</view>
+      </view>
+      <view class="room-body">
+        <view class="room-head">
+          <view class="room-name">{{item.typeName}}</view>
+          <view class="room-avail {{item.available > 0 ? 'yes' : 'no'}}">{{item.available > 0 ? item.available + ' 间可订' : '已订满'}}</view>
+        </view>
+        <view class="room-desc" wx:if="{{item.remark}}">{{item.remark}}</view>
+        <view class="room-specs">
+          <view class="spec"><text class="sp-num">{{item.capacity}}</text>人入住</view>
+          <view class="spec"><text class="sp-num">{{item.area}}</text></view>
+          <view class="spec">楼层 {{item.floors}}</view>
+        </view>
+        <view class="room-foot">
+          <button class="btn-gold book-btn" size="mini" disabled="{{item.available <= 0}}" bindtap="goBooking" data-type="{{item.roomTypeId}}">立即预约</button>
+        </view>
+      </view>
+    </view>
+    <view class="empty" wx:if="{{!roomTypes.length}}">
+      <view class="icon">🛏️</view>
+      <view class="t">该酒店暂未配置房型</view>
+    </view>
+  </view>
+</view>

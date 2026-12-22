@@ -1,0 +1,49 @@
+<view class="page">
+  <!-- 品牌 Hero -->
+  <view class="hero">
+    <view class="hero-deco deco-1"></view>
+    <view class="hero-deco deco-2"></view>
+    <view class="brand-row">
+      <view class="brand">
+        <view class="brand-mark">八</view>
+        <view class="brand-text">八股文科技连锁酒店<text>BAGUWEN HOTEL</text></view>
+      </view>
+    </view>
+    <view class="hero-title">在一座城，安放一段旅程</view>
+    <view class="hero-sub">品质住宿 · 贴心服务 · 连锁品牌</view>
+    <view class="search-box">
+      <view class="search-icon">🔍</view>
+      <input class="search-input" placeholder="搜索城市或酒店名称" value="{{keyword}}" bindinput="onKeyword" confirm-type="search" bindconfirm="loadHotels" placeholder-class="search-ph" />
+      <view class="search-btn" bindtap="loadHotels">搜索</view>
+    </view>
+  </view>
+
+  <view class="container">
+    <view class="section-title"><view class="bar"></view>精选酒店<text class="count">共 {{hotels.length}} 家营业中</text></view>
+
+    <view class="hotel-card" wx:for="{{hotels}}" wx:key="hotelId" bindtap="goDetail" data-id="{{item.hotelId}}">
+      <view class="hotel-img" style="background-image:url('{{item.img}}')">
+        <view class="hotel-mask"></view>
+        <view class="hotel-star">{{item.starLevel || '经济型'}}</view>
+        <view class="hotel-city">📍 {{item.city}}</view>
+      </view>
+      <view class="hotel-body">
+        <view class="hotel-name">{{item.hotelName}}</view>
+        <view class="hotel-addr">{{item.address}}</view>
+        <view class="hotel-meta">
+          <text class="hm-phone">📞 {{item.phone}}</text>
+          <text class="hm-hours">{{item.businessHours}}</text>
+        </view>
+        <view class="hotel-foot">
+          <view class="hotel-status {{item.status === '0' ? 'tag-success' : 'tag-warning'}}">{{item.status === '0' ? '营业中' : '装修中'}}</view>
+          <view class="go-detail">查看房型 ›</view>
+        </view>
+      </view>
+    </view>
+
+    <view class="empty" wx:if="{{!hotels.length}}">
+      <view class="icon">🏨</view>
+      <view class="t">暂无营业中的酒店</view>
+    </view>
+  </view>
+</view>

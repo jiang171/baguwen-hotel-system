@@ -1,0 +1,254 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.hotel.mapper.HotelOrderMapper">
+
+    <resultMap type="HotelOrder" id="HotelOrderResult">
+        <id     property="orderId"        column="order_id"        />
+        <result property="orderNo"        column="order_no"        />
+        <result property="deptId"         column="dept_id"         />
+        <result property="hotelName"      column="hotel_name"      />
+        <result property="roomId"         column="room_id"         />
+        <result property="roomNo"         column="room_no"         />
+        <result property="roomTypeId"     column="room_type_id"    />
+        <result property="typeName"       column="type_name"       />
+        <result property="floor"         column="floor"          />
+        <result property="bedType"       column="bed_type"       />
+        <result property="orderStatus"    column="order_status"    />
+        <result property="guestName"      column="guest_name"      />
+        <result property="phone"          column="phone"           />
+        <result property="idCard"         column="id_card"         />
+        <result property="breakfastCount" column="breakfast_count" />
+        <result property="checkInTime"    column="check_in_time"   />
+        <result property="checkOutTime"   column="check_out_time"  />
+        <result property="deposit"        column="deposit"         />
+        <result property="roomPrice"      column="room_price"      />
+        <result property="roomCount"      column="room_count"      />
+        <result property="guestCount"     column="guest_count"     />
+        <result property="totalAmount"    column="total_amount"    />
+        <result property="arrivalTime"    column="arrival_time"    />
+        <result property="roomStatus"     column="room_status"     />
+        <result property="cleanStatus"    column="clean_status"    />
+        <result property="rentType"       column="rent_type"       />
+        <result property="rentDays"       column="rent_days"       />
+        <result property="source"         column="source"          />
+        <result property="customerId"     column="customer_id"     />
+        <result property="remark"         column="remark"          />
+        <result property="createBy"       column="create_by"       />
+        <result property="createTime"     column="create_time"     />
+        <result property="updateBy"       column="update_by"       />
+        <result property="updateTime"     column="update_time"     />
+    </resultMap>
+
+    <sql id="selectOrderVo">
+        select o.order_id, o.order_no, o.dept_id, o.room_id, o.room_type_id, o.order_status,
+               o.guest_name, o.phone, o.id_card, o.breakfast_count, o.check_in_time, o.check_out_time,
+               o.deposit, o.room_price, o.room_count, o.guest_count, o.total_amount, o.arrival_time,
+               o.room_status, o.clean_status, o.rent_type, o.rent_days, o.source, o.customer_id,
+               o.remark, o.create_by, o.create_time, o.update_by, o.update_time,
+               h.hotel_name, r.room_no, r.floor, r.bed_type, t.type_name
+        from hotel_order o
+        left join hotel h on h.dept_id = o.dept_id and h.del_flag = '0'
+        left join hotel_room r on r.room_id = o.room_id
+        left join hotel_room_type t on t.room_type_id = o.room_type_id
+    </sql>
+
+    <sql id="orderSearchWhere">
+        <if test="deptId != null">
+            AND o.dept_id = #{deptId}
+        </if>
+        <if test="orderNo != null and orderNo != ''">
+            AND o.order_no like concat('%', #{orderNo}, '%')
+        </if>
+        <if test="guestName != null and guestName != ''">
+            AND o.guest_name like concat('%', #{guestName}, '%')
+        </if>
+        <if test="phone != null and phone != ''">
+            AND o.phone like concat('%', #{phone}, '%')
+        </if>
+        <if test="orderStatus != null and orderStatus != ''">
+            AND o.order_status = #{orderStatus}
+        </if>
+        <if test="statuses != null and statuses != ''">
+            AND o.order_status in
+            <foreach item="st" collection="statuses.split(',')" open="(" separator="," close=")">
+                #{st}
+            </foreach>
+        </if>
+        <if test="rentType != null and rentType != ''">
+            AND o.rent_type = #{rentType}
+        </if>
+        <if test="roomTypeId != null">
+            AND o.room_type_id = #{roomTypeId}
+        </if>
+        <if test="params.beginTime != null and params.beginTime != ''">
+            AND date_format(o.check_in_time,'%Y%m%d') &gt;= date_format(#{params.beginTime},'%Y%m%d')
+        </if>
+        <if test="params.endTime != null and params.endTime != ''">
+            AND date_format(o.check_out_time,'%Y%m%d') &lt;= date_format(#{params.endTime},'%Y%m%d')
+        </if>
+    </sql>
+
+    <select id="selectOrderList" parameterType="HotelOrder" resultMap="HotelOrderResult">
+        <include refid="selectOrderVo"/>
+        <where>
+            <include refid="orderSearchWhere"/>
+            <!-- 数据范围过滤 -->
+            ${params.dataScope}
+        </where>
+        order by o.create_time desc
+    </select>
+
+    <select id="selectGuestList" parameterType="HotelOrder" resultMap="HotelOrderResult">
+        <include refid="selectOrderVo"/>
+        <where>
+            <include refid="orderSearchWhere"/>
+            AND o.order_status in ('2','3')
+            <!-- 数据范围过滤 -->
+            ${params.dataScope}
+        </where>
+        order by o.create_time desc
+    </select>
+
+    <select id="selectMyOrders" parameterType="HotelOrder" resultMap="HotelOrderResult">
+        <include refid="selectOrderVo"/>
+        <where>
+            <choose>
+                <!-- 登录用户: 账号关联的订单 或 该手机号下的订单 -->
+                <when test="customerId != null and phone != null and phone != ''">
+                    AND (o.customer_id = #{customerId} OR o.phone = #{phone})
+                </when>
+                <when test="customerId != null">
+                    AND o.customer_id = #{customerId}
+                </when>
+                <otherwise>
+                    <if test="phone != null and phone != ''">
+                        AND o.phone = #{phone}
+                    </if>
+                </otherwise>
+            </choose>
+            <if test="orderStatus != null and orderStatus != ''">
+                AND o.order_status = #{orderStatus}
+            </if>
+            <if test="orderNo != null and orderNo != ''">
+                AND o.order_no = #{orderNo}
+            </if>
+        </where>
+        order by o.create_time desc
+    </select>
+
+    <select id="selectOrderById" parameterType="Long" resultMap="HotelOrderResult">
+        <include refid="selectOrderVo"/>
+        where o.order_id = #{orderId}
+    </select>
+
+    <select id="selectOrderByNo" parameterType="String" resultMap="HotelOrderResult">
+        <include refid="selectOrderVo"/>
+        where o.order_no = #{orderNo}
+    </select>
+
+    <insert id="insertOrder" parameterType="HotelOrder" useGeneratedKeys="true" keyProperty="orderId">
+        insert into hotel_order
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="orderNo != null and orderNo != ''">order_no,</if>
+            <if test="deptId != null">dept_id,</if>
+            <if test="roomId != null">room_id,</if>
+            <if test="roomTypeId != null">room_type_id,</if>
+            <if test="orderStatus != null">order_status,</if>
+            <if test="guestName != null and guestName != ''">guest_name,</if>
+            <if test="phone != null and phone != ''">phone,</if>
+            <if test="idCard != null and idCard != ''">id_card,</if>
+            <if test="breakfastCount != null">breakfast_count,</if>
+            <if test="checkInTime != null">check_in_time,</if>
+            <if test="checkOutTime != null">check_out_time,</if>
+            <if test="deposit != null">deposit,</if>
+            <if test="roomPrice != null">room_price,</if>
+            <if test="roomCount != null">room_count,</if>
+            <if test="guestCount != null">guest_count,</if>
+            <if test="totalAmount != null">total_amount,</if>
+            <if test="arrivalTime != null and arrivalTime != ''">arrival_time,</if>
+            <if test="roomStatus != null and roomStatus != ''">room_status,</if>
+            <if test="cleanStatus != null and cleanStatus != ''">clean_status,</if>
+            <if test="rentType != null">rent_type,</if>
+            <if test="rentDays != null">rent_days,</if>
+            <if test="source != null">source,</if>
+            <if test="customerId != null">customer_id,</if>
+            <if test="remark != null">remark,</if>
+            <if test="createBy != null and createBy != ''">create_by,</if>
+            create_time
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="orderNo != null and orderNo != ''">#{orderNo},</if>
+            <if test="deptId != null">#{deptId},</if>
+            <if test="roomId != null">#{roomId},</if>
+            <if test="roomTypeId != null">#{roomTypeId},</if>
+            <if test="orderStatus != null">#{orderStatus},</if>
+            <if test="guestName != null and guestName != ''">#{guestName},</if>
+            <if test="phone != null and phone != ''">#{phone},</if>
+            <if test="idCard != null and idCard != ''">#{idCard},</if>
+            <if test="breakfastCount != null">#{breakfastCount},</if>
+            <if test="checkInTime != null">#{checkInTime},</if>
+            <if test="checkOutTime != null">#{checkOutTime},</if>
+            <if test="deposit != null">#{deposit},</if>
+            <if test="roomPrice != null">#{roomPrice},</if>
+            <if test="roomCount != null">#{roomCount},</if>
+            <if test="guestCount != null">#{guestCount},</if>
+            <if test="totalAmount != null">#{totalAmount},</if>
+            <if test="arrivalTime != null and arrivalTime != ''">#{arrivalTime},</if>
+            <if test="roomStatus != null and roomStatus != ''">#{roomStatus},</if>
+            <if test="cleanStatus != null and cleanStatus != ''">#{cleanStatus},</if>
+            <if test="rentType != null">#{rentType},</if>
+            <if test="rentDays != null">#{rentDays},</if>
+            <if test="source != null">#{source},</if>
+            <if test="customerId != null">#{customerId},</if>
+            <if test="remark != null">#{remark},</if>
+            <if test="createBy != null and createBy != ''">#{createBy},</if>
+            sysdate()
+        </trim>
+    </insert>
+
+    <update id="updateOrder" parameterType="HotelOrder">
+        update hotel_order
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="orderNo != null and orderNo != ''">order_no = #{orderNo},</if>
+            <if test="deptId != null">dept_id = #{deptId},</if>
+            <if test="roomId != null">room_id = #{roomId},</if>
+            <if test="roomTypeId != null">room_type_id = #{roomTypeId},</if>
+            <if test="orderStatus != null">order_status = #{orderStatus},</if>
+            <if test="guestName != null and guestName != ''">guest_name = #{guestName},</if>
+            <if test="phone != null and phone != ''">phone = #{phone},</if>
+            <if test="idCard != null and idCard != ''">id_card = #{idCard},</if>
+            <if test="breakfastCount != null">breakfast_count = #{breakfastCount},</if>
+            <if test="checkInTime != null">check_in_time = #{checkInTime},</if>
+            <if test="checkOutTime != null">check_out_time = #{checkOutTime},</if>
+            <if test="deposit != null">deposit = #{deposit},</if>
+            <if test="roomPrice != null">room_price = #{roomPrice},</if>
+            <if test="roomCount != null">room_count = #{roomCount},</if>
+            <if test="guestCount != null">guest_count = #{guestCount},</if>
+            <if test="totalAmount != null">total_amount = #{totalAmount},</if>
+            <if test="arrivalTime != null and arrivalTime != ''">arrival_time = #{arrivalTime},</if>
+            <if test="roomStatus != null and roomStatus != ''">room_status = #{roomStatus},</if>
+            <if test="cleanStatus != null and cleanStatus != ''">clean_status = #{cleanStatus},</if>
+            <if test="rentType != null">rent_type = #{rentType},</if>
+            <if test="rentDays != null">rent_days = #{rentDays},</if>
+            <if test="source != null">source = #{source},</if>
+            <if test="customerId != null">customer_id = #{customerId},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="updateBy != null and updateBy != ''">update_by = #{updateBy},</if>
+            update_time = sysdate()
+        </trim>
+        where order_id = #{orderId}
+    </update>
+
+    <delete id="deleteOrderById" parameterType="Long">
+        update hotel_order set del_flag = '2' where order_id = #{orderId}
+    </delete>
+
+    <delete id="deleteOrderByIds" parameterType="String">
+        update hotel_order set del_flag = '2' where order_id in
+        <foreach item="orderId" collection="array" open="(" separator="," close=")">
+            #{orderId}
+        </foreach>
+    </delete>
+</mapper>

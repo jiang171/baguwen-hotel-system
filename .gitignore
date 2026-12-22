@@ -1,0 +1,26 @@
+# ===== 依赖 / 构建产物 =====
+**/node_modules/
+backend/**/target/
+ruoyi-ui/dist/
+website/dist/
+deploy-package/
+tools/nginx/html/
+tools/nginx/logs/
+tools/nginx/temp/
+
+# ===== 运行时 =====
+logs/
+*.log
+*.pid
+
+# ===== IDE / 操作系统 =====
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db
+
+# ===== 本地敏感(私钥证书等), 不入库 =====
+证书/
+.env.local
+*.local.yml

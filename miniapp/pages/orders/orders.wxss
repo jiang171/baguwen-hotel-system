@@ -1,0 +1,55 @@
+.mini-hero {
+  background: linear-gradient(150deg, #162f55, #1d3a5f 50%, #2a5a8f);
+  color: #fff;
+  padding: 60rpx 40rpx 56rpx;
+  border-radius: 0 0 40rpx 40rpx;
+}
+.mh-eyebrow { font-size: 20rpx; letter-spacing: 6rpx; color: #e3c98b; }
+.mh-title { font-size: 44rpx; font-weight: 700; margin-top: 10rpx; letter-spacing: 2rpx; }
+.mh-sub { font-size: 26rpx; opacity: .85; margin-top: 10rpx; }
+
+.query-bar { display: flex; gap: 16rpx; margin-bottom: 30rpx; margin-top: -10rpx; }
+.q-input {
+  flex: 1; background: #fff; border-radius: 44rpx;
+  padding: 20rpx 30rpx; font-size: 28rpx;
+  box-shadow: 0 4rpx 16rpx rgba(18,41,74,.06);
+}
+.q-ph { color: #aab2bf; }
+.q-btn {
+  background: linear-gradient(135deg, #1d3a5f, #12294a);
+  color: #fff; border-radius: 44rpx;
+  padding: 0 40rpx; font-size: 28rpx; font-weight: 600;
+  display: flex; align-items: center;
+  box-shadow: 0 8rpx 20rpx rgba(29,58,95,.25);
+}
+
+.order-card { background: #fff; border-radius: 20rpx; overflow: hidden; margin-bottom: 24rpx; box-shadow: 0 4rpx 20rpx rgba(18,41,74,.08); }
+.order-top {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 20rpx 26rpx; background: linear-gradient(135deg, #12294a, #1d3a5f); color: #fff;
+}
+.order-no { font-size: 27rpx; letter-spacing: 1rpx; }
+.order-status { font-size: 22rpx; padding: 4rpx 18rpx; border-radius: 30rpx; }
+.order-status.s0 { background: #c8a45d; color: #fff; }
+.order-status.s1 { background: #1f9d55; }
+.order-status.s2 { background: #d9514e; }
+.order-status.s3, .order-status.s4 { background: rgba(255,255,255,.18); }
+
+.order-body { padding: 22rpx 26rpx 24rpx; }
+.o-hotel { font-size: 30rpx; font-weight: 700; color: #1d3a5f; }
+.o-room { font-size: 25rpx; color: #7a8699; margin-top: 8rpx; }
+.o-time { display: flex; align-items: center; font-size: 24rpx; color: #5c6675; margin-top: 16rpx; flex-wrap: wrap; }
+.o-time .k { color: #8a94a6; margin-right: 10rpx; }
+.o-time .k2 { margin-left: 26rpx; }
+.o-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 18rpx; padding-top: 18rpx; border-top: 1rpx dashed #ece7de; }
+.o-deposit { font-size: 24rpx; color: #8a94a6; }
+.o-deposit-num { color: #c8a45d; font-size: 30rpx; font-weight: 700; }
+.o-actions { display: flex; align-items: center; gap: 16rpx; margin-top: 16rpx; padding-top: 16rpx; border-top: 1rpx dashed #ece7de; }
+.o-hint { color: #c88a1d; font-size: 25rpx; }
+.o-checkin {
+  background: linear-gradient(135deg, #1d3a5f, #12294a);
+  color: #fff; font-size: 25rpx; font-weight: 600;
+  padding: 12rpx 30rpx; border-radius: 34rpx;
+  box-shadow: 0 6rpx 16rpx rgba(29,58,95,.25);
+}
+.o-cancel { color: #d9514e; font-size: 25rpx; padding: 8rpx 24rpx; border: 1rpx solid #f0b8b5; border-radius: 30rpx; }
